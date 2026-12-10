@@ -5,11 +5,15 @@
  * de Google, las fotos y videos en una carpeta de Drive, y usa Gemini para
  * ordenar la narración, leer fotos/video/audio e importar documentos.
  *
+ * VA EN LA CUENTA DE GOOGLE DE LA MAESTRA: así la hoja, las fotos y el respaldo
+ * viven en SU Drive (el original). El respaldo de Brian lo hace Respaldo.gs
+ * desde la cuenta de él, con copias que son suyas.
+ *
  * PROPIEDADES DEL SCRIPT (Configuración del proyecto → Propiedades del script)
  *   CLAVE_BITACORA -> la clave que la maestra escribe una sola vez en la app
  *   GEMINI_KEY     -> tu llave de Google AI Studio (aistudio.google.com/apikey)
  *   GEMINI_MODELO  -> opcional; por defecto gemini-2.5-flash
- *   CORREO_COPIA   -> opcional; correo con quien se comparte la hoja y la carpeta
+ *   CORREO_COPIA   -> correo de quien guarda el respaldo; recibe la carpeta en solo lectura
  *
  * Una vez: ejecuta instalar() desde el editor y acepta permisos.
  * Luego: Implementar → Nueva implementación → Aplicación web,
@@ -34,7 +38,7 @@ function instalar(){
   setProp_('CARPETA_ID', f.getId());
   DriveApp.getFileById(ss.getId()).moveTo(f);
   var correo = prop_('CORREO_COPIA');
-  if (correo) { try { f.addEditor(correo); } catch (e) {} }
+  if (correo) { try { f.addViewer(correo); } catch (e) {} }
   ScriptApp.getProjectTriggers().forEach(function(t){ if (t.getHandlerFunction()==='respaldo') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('respaldo').timeBased().everyDays(1).atHour(22).create();
   Logger.log('Listo. Carpeta: ' + f.getUrl());

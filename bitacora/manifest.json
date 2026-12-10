@@ -1,0 +1,16 @@
+{
+  "name": "Mi bitácora escolar",
+  "short_name": "Bitácora",
+  "description": "Bitácora escolar por voz: narra lo que pasó y queda por escrito con fecha y hora.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf8",
+  "theme_color": "#fffdf8",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

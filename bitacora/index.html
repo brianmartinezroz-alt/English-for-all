@@ -25,6 +25,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--cg);overflow-x:clip;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.cal,.card,.pg,.sbox,#qRes{border-radius:26px 14px 24px 12px/14px 24px 12px 26px!important;border-width:2.5px!important;border-color:light-dark(#cfd9ec,#34415c)!important}
+.btn,.chip,.ico{border-radius:18px 10px 16px 9px/10px 16px 9px 18px!important;border-width:2px!important}
+.tag{filter:url(#wax)}
+.btn.pri,.btn.red,.chip[aria-pressed=true]{filter:url(#wax)}
+.mic,.mic2,.qmic{filter:url(#wax)}
+.mic{background:repeating-linear-gradient(115deg,#e23b2e 0 7px,#d4321f 7px 10px,#ea4a3a 10px 15px)!important}
+.leg i{filter:url(#wax)!important;height:10px!important;border-radius:3px 7px 4px 8px!important}
+.crayline{display:block;height:12px;margin:2px auto 0;width:min(240px,60%)}
 .hand{font-family:var(--cg)}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
 [hidden]{display:none!important}
@@ -32,7 +41,10 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="cr" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1 .4" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -.7" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feDisplacementMap in="c" in2="n" scale="3.5"/></filter>
+<filter id="wax" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.4 .5" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.6 0 0 0 -.55" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg>
 
 <style>
 .top{padding:calc(14px + env(safe-area-inset-top)) 0 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -65,13 +77,13 @@ mark{background:var(--yel);color:inherit;border-radius:3px;padding:0 2px}
 .dow div{text-align:center;font-size:12px;color:var(--soft);padding:4px 0 6px}
 .d{position:relative;aspect-ratio:1/1.08;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:12px}
 .d:disabled{cursor:default}
-.d svg{position:absolute;inset:6%;width:88%;height:88%;filter:url(#cr);overflow:visible}
+.d svg{position:absolute;inset:4%;width:92%;height:92%;filter:url(#cr);overflow:visible}
 .d .n{position:relative;font:22px/1 var(--cg)}
 .d.out .n{opacity:.25}
 .d.has .n{font-size:24px}
 .d .k{position:absolute;bottom:6%;left:0;right:0;display:flex;justify-content:center;gap:2px}
 .d .k i{width:6px;height:6px;border-radius:50%}
-.d.today::after{content:"";position:absolute;left:22%;right:22%;bottom:16%;height:5px;border-radius:3px;background:var(--yel);filter:url(#cr)}
+.d.today::after{content:"";position:absolute;left:18%;right:18%;bottom:14%;height:7px;border-radius:2px 6px 3px 7px;background:var(--yel);filter:url(#wax)}
 .d.has:active{transform:scale(.94)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:12px 4px 0;font-size:13px;color:var(--soft)}
 .leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:14px;height:8px;border-radius:4px;filter:url(#cr)}
@@ -85,7 +97,7 @@ mark{background:var(--yel);color:inherit;border-radius:3px;padding:0 2px}
   </section>
   <div class="month">
     <button class="ico" id="prevM" aria-label="Mes anterior">‹</button>
-    <h1 id="mTitle"></h1>
+    <div style="flex:1;text-align:center"><h1 id="mTitle"></h1><svg class="crayline" viewBox="0 0 240 12" preserveAspectRatio="none" aria-hidden="true"><path d="M4 7 C40 2 70 11 110 6 S190 3 236 7" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" filter="url(#cr)"/></svg></div>
     <button class="ico" id="nextM" aria-label="Mes siguiente">›</button>
   </div>
   <section class="cal" aria-label="Calendario">
@@ -388,11 +400,14 @@ const ofMonth=(y,m)=>entries.filter(e=>{const d=new Date(e.at);return d.getFullY
 
 /* ---------- calendario ---------- */
 function scribble(colors,seed){
-  const paths=colors.slice(0,3).map((c,i)=>{const r=40-i*6,s=(seed*7+i*13)%17/17;
-    let p=`M ${(50+r*Math.cos(s*6)).toFixed(1)} ${(50+r*Math.sin(s*6)).toFixed(1)}`;
-    for(let j=1;j<=9;j++){const t=s*6+j*0.78,rr=r+(j%2?3:-3);p+=` L ${(50+rr*Math.cos(t)).toFixed(1)} ${(50+rr*0.92*Math.sin(t)).toFixed(1)}`}
-    return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${i?4:6}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`}).join('');
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="${colors[0]}" opacity=".16"/>${paths}</svg>`;
+  const R=n=>{seed=(seed*9301+49297)%233280;return seed/233280*n};
+  const c0=colors[0];let hatch='M';
+  for(let x=18;x<=82;x+=7){const h=Math.sqrt(Math.max(0,34*34-(x-50)**2));hatch+=` ${x.toFixed(1)} ${(50-h+R(5)).toFixed(1)} L ${(x+5).toFixed(1)} ${(50+h-R(5)).toFixed(1)} M`}
+  hatch=hatch.slice(0,-2);
+  const loops=colors.slice(0,3).map((c,i)=>{const r=40-i*6,s0=R(6);let p=`M ${(50+r*Math.cos(s0)).toFixed(1)} ${(50+r*Math.sin(s0)).toFixed(1)}`;
+    for(let j=1;j<=10;j++){const t=s0+j*0.72,rr=r+R(6)-3;p+=` L ${(50+rr*Math.cos(t)).toFixed(1)} ${(50+rr*0.92*Math.sin(t)).toFixed(1)}`}
+    return `<path d="${p}" fill="none" stroke="${c}" stroke-width="${i?5.5:8}" stroke-linecap="round" stroke-linejoin="round"/>`}).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${hatch}" stroke="${c0}" stroke-width="5" stroke-linecap="round" opacity=".42"/>${loops}</svg>`;
 }
 function renderCal(){
   $('#mTitle').innerHTML=`${esc(cap(fM.format(new Date(vy,vm,1))))}<span>${vy}</span>`;

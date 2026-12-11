@@ -295,7 +295,8 @@ const TYPES=[['Incidencia','#e23b2e'],['Conducta','#f08a24'],['Académico','#245
 const tcol=t=>(TYPES.find(x=>x[0]===t)||TYPES[6])[1];
 const tnames=TYPES.map(x=>x[0]);
 let set=Object.assign({name:'',school:'',cycle:'2026-2027',groups:'2°A, 2°B, 3°D'},ls.get(LSS,{}));
-let cfg=ls.get(LSC,{url:'',clave:''});
+const URL_SERVIDOR='https://script.google.com/macros/s/AKfycbxpzOWFul2vPMWUAiL03Ruy36RF3Pfi6yoEnQ7NWBmYllFTyZrL4KRshDQRdrznhZebHw/exec';
+let cfg=ls.get(LSC,{url:'',clave:''});if(!cfg.url)cfg.url=URL_SERVIDOR;
 let entries=ls.get(LS,[])||[];
 let sums=ls.get(LSM,{});
 let iaOK=!!cfg.url;
@@ -748,7 +749,7 @@ $('#qMic').onclick=async()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#big').hidden){$('#big').hidden=true;return}for(const s of ['#edSh','#setSh','#impSh','#daySh','#recSh'])if(!$(s).hidden){if(s==='#recSh')stopRec();close(s);break}}});
 
 head();renderAll();storeNote();syncPill();setInterval(tick,1000);
-if(!cfg.url){fillSet();open('#setSh');$('#sMsg').textContent='Primero conecta la app con su servidor. Solo se hace una vez.'}
+if(!cfg.clave){fillSet();open('#setSh');$('#sMsg').textContent='Escribe la clave de la bitácora y toca Guardar. Solo se hace una vez.';setTimeout(()=>$('#sK').focus(),300)}
 else{pull().then(flush)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg.url){flush();pull()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});

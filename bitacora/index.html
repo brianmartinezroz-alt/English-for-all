@@ -212,7 +212,7 @@ dl.res dt{color:var(--soft);font-size:14px}dl.res dd{margin:0;white-space:pre-wr
     <div class="row"><button class="btn" id="addMedia">Foto o video</button></div>
     <div class="lb">Hora del suceso</div>
     <div class="when"><input type="datetime-local" id="evt"><span id="evtNote">ahora</span></div>
-    <div class="bar"><button class="btn" id="saveRaw">Guardar tal cual</button><button class="btn red" id="finish">Terminar y ordenar</button></div>
+    <div class="bar"><button class="btn red" id="finish">Terminar y mejorar redacción</button></div><p style="margin:8px 0 0;text-align:center"><button class="lk" id="saveRaw">Guardar sin mejorar</button></p>
   </div></div>
  </div>
 </section>
@@ -460,7 +460,7 @@ function renderDay(){
     ${e.mediaNote?`<p class="k"><b>Fotos y videos:</b> ${esc(e.mediaNote)}</p>`:''}
     ${media(e.media,i)}
     ${e.raw&&e.raw!==e.text?`<details><summary>Narración original</summary><p>${esc(e.raw)}</p></details>`:''}
-    <div><button class="lk" data-ed="${esc(e.id)}">Editar</button><button class="lk" data-del="${esc(e.id)}">Borrar</button>${e.source==='importado'?'<span class="k"> · importado</span>':''}</div>
+    <div>${iaOK?`<button class="lk" data-mej="${esc(e.id)}">Mejorar redacción</button>`:''}<button class="lk" data-ed="${esc(e.id)}">Editar</button><button class="lk" data-del="${esc(e.id)}">Borrar</button>${e.source==='importado'?'<span class="k"> · importado</span>':''}</div>
   </div></article>`).join('');
   pageNum();
 }
@@ -472,6 +472,7 @@ document.addEventListener('keydown',e=>{if($('#daySh').hidden)return;if(e.key===
 function openDay(k,id){curDay=k;open('#daySh');renderDay();const p=$('#pages');if(id){const i=ofDay(k).findIndex(e=>e.id===id);requestAnimationFrame(()=>{p.scrollLeft=i*(p.clientWidth+14);pageNum()})}else p.scrollLeft=0}
 $('#dayX').onclick=()=>close('#daySh');
 $('#pages').onclick=e=>{
+  const mj=e.target.closest('[data-mej]');if(mj)return mejorar(mj.dataset.mej);
   const d=e.target.closest('[data-del]');if(d)return del(d.dataset.del);
   const ed=e.target.closest('[data-ed]');if(ed)return openEd(ed.dataset.ed);
   const b=e.target.closest('[data-big]');if(b){const[i,j]=b.dataset.big.split(':').map(Number);const m=(ofDay(curDay)[i].media||[]).filter(x=>x.thumb||x.url)[j];if(!m)return;
@@ -605,16 +606,11 @@ $('#finish').onclick=async()=>{
   if(!iaOK){if(audioBlob&&!text)return toast('Conecta el servidor en Ajustes para transcribir el audio');$('#saveRaw').click();return}
   const body=$('#recBody');
   body.querySelectorAll(':scope>*').forEach(n=>n.hidden=true);
-  const th=document.createElement('div');th.dataset.res='1';th.className='think';th.innerHTML='<i></i>Ordenando lo que contaste…';body.append(th);
+  const th=document.createElement('div');th.dataset.res='1';th.className='think';th.innerHTML='<i></i>Mejorando la redacción…';body.append(th);
   try{
     const imgs=[];for(const m of pending)for(const f of m.frames.slice(0,3))imgs.push({mime:'image/jpeg',data:await b64(f)});
     const audio=audioBlob?{mime:(audioBlob.type||'audio/mp4').split(';')[0],data:await b64(audioBlob)}:null;
-    const prompt=`Eres el asistente de bitácora de una docente de secundaria en México${set.school?' ('+set.school+')':''}. Recibes su narración (dictada a voz, puede traer muletillas, repeticiones y errores de dictado)${audio?', el AUDIO de su narración (transcríbelo fielmente y úsalo como narración principal)':''}${imgs.length?', y fotos o cuadros de video tomados en ese momento':''}.
-Tu trabajo: entender qué pasó, pulir la dicción y la ortografía, ordenar los sucesos en orden cronológico y redactar un registro formal de bitácora escolar en español de México. Escribe en tercera persona institucional ("La docente…"). Sé objetivo: sin juicios, sin diagnósticos, sin inventar nada que no esté en la narración o en las imágenes. En las imágenes describe solo lo relevante para el registro (pizarrón, trabajos, materiales, lugar, situación), sin identificar a nadie por su apariencia.
-Fecha y hora del suceso: ${fD.format(new Date(at))}, ${fT.format(new Date(at))} h. Grupo elegido: ${grp||'no indicado (dedúcelo si se menciona; grupos: '+groups().join(', ')+')'}. Tipo elegido: ${typ||'no indicado'}.
-Narración escrita: """${text||'(sin texto escrito)'}"""
-Responde SOLO un objeto JSON con estas claves (cadena vacía si no aplica):
-"transcripcion" (lo que dijo en el audio, literal; vacío si no hubo audio), "titulo" (máx. 8 palabras), "resumen" (1-2 oraciones: lo esencial que entendiste), "descripcion" (los hechos pulidos y en orden, 2 a 6 oraciones), "alumnos" (nombres mencionados, separados por coma), "acciones" (lo que hizo la docente), "acuerdos" (compromisos o seguimiento pendiente), "imagenes" (lo que muestran las fotos o videos, 1-2 oraciones), "grupo" (uno de: ${groups().concat('General').join(', ')}), "tipo" (uno de: ${tnames.join(', ')}).`;
+    const prompt=promptMejora({text,at,g:grp,t:typ,audio:!!audio,nimg:imgs.length});
     const R=parseJSON(await ia(prompt,{json:true,imagenes:imgs,audio}))||{};
     const s=v=>typeof v==='string'?v.trim():'';
     const raw=join(text,s(R.transcripcion));
@@ -634,6 +630,39 @@ Responde SOLO un objeto JSON con estas claves (cadena vacía si no aplica):
   }
 };
 
+
+/* ---------- instrucciones de redacción para Gemini ---------- */
+function promptMejora({text,at,g,t,audio,nimg}){
+  return `Eres un redactor experto en documentos escolares oficiales de secundaria en México. Una docente${set.school?' de '+set.school:''} te dicta lo que pasó${audio?' (se adjunta el AUDIO: primero transcríbelo literal en "transcripcion")':''}${nimg?' y adjunta fotos o cuadros de video':''}.
+LA NARRACIÓN ES SOLO MATERIA PRIMA. NO la copies ni la "limpies" apenas: REESCRÍBELA COMPLETA como un registro de bitácora bien redactado.
+Reglas de redacción:
+- Tercera persona institucional ("La docente…", "El alumno…", "Se acordó…"), tiempo pasado, tono formal, claro y objetivo.
+- Elimina muletillas, repeticiones, titubeos y frases coloquiales ("este", "o sea", "pues", "ajá", "le dije que…", "y ya"). Convierte el habla en prosa escrita.
+- Ordena los hechos cronológicamente con conectores ("Al inicio de la sesión…", "Posteriormente…", "Ante esta situación…", "Finalmente…").
+- Corrige ortografía, acentos, puntuación y nombres propios con mayúscula. Escribe grupos como 2°A.
+- No inventes hechos, nombres, horas ni consecuencias que no estén en la narración o en las imágenes. No emitas juicios ni diagnósticos.
+- En imágenes describe solo lo relevante (pizarrón, trabajos, materiales, lugar), sin identificar a nadie por su apariencia.
+Ejemplo de lo que se espera:
+Narración: "este hoy en el segundo a pues el Juan y el Luis se empezaron a empujar en el receso y ya los separé y les dije que iba a mandar llamar a sus papás o sea mañana vienen"
+Descripción: "Durante el receso, los alumnos Juan y Luis, del grupo 2°A, comenzaron a empujarse. La docente intervino de inmediato para separarlos y les informó que se citaría a sus padres o tutores. Se acordó que estos acudirán a la escuela al día siguiente."
+Datos: fecha y hora del suceso ${fD.format(new Date(at))}, ${fT.format(new Date(at))} h. Grupo: ${g||'no indicado (dedúcelo si se menciona; grupos: '+groups().join(', ')+')'}. Tipo: ${t||'no indicado'}.
+Narración: """${text||'(sin texto escrito)'}"""
+Responde SOLO un objeto JSON (cadena vacía si no aplica):
+{"transcripcion":"lo dicho en el audio, literal","titulo":"máx. 8 palabras","resumen":"1-2 oraciones con lo esencial","descripcion":"el registro reescrito, 3 a 8 oraciones de prosa formal","alumnos":"nombres mencionados, separados por coma","acciones":"lo que hizo la docente, redactado","acuerdos":"compromisos o seguimiento, redactado","imagenes":"lo que muestran las fotos o videos","grupo":"uno de: ${groups().concat('General').join(', ')}","tipo":"uno de: ${tnames.join(', ')}"}`;
+}
+/* mejorar un registro ya guardado */
+async function mejorar(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  if(!iaOK)return toast('Conecta el servidor en Ajustes');
+  toast('Mejorando la redacción…');
+  try{
+    const R=parseJSON(await ia(promptMejora({text:[e.raw||e.text,e.actions&&'Acciones: '+e.actions,e.agreements&&'Acuerdos: '+e.agreements].filter(Boolean).join('\n'),at:e.at,g:e.group,t:e.type,audio:false,nimg:0}),{json:true}))||{};
+    const s=v=>typeof v==='string'?v.trim():'';
+    if(!s(R.descripcion))throw {code:'vacio'};
+    put(Object.assign({},e,{raw:e.raw||e.text,text:s(R.descripcion),title:s(R.titulo)||e.title,summary:s(R.resumen)||e.summary,students:s(R.alumnos)||e.students,actions:s(R.acciones)||e.actions,agreements:s(R.acuerdos)||e.agreements,edited:Date.now()}));
+    toast('Redacción mejorada');
+  }catch(err){toast(err.code==='vacio'?'No se pudo mejorar; intenta de nuevo':msgErr(err.code))}
+}
 /* ---------- resumen del mes ---------- */
 $('#mSumBtn').onclick=async()=>{
   const me=ofMonth(vy,vm);if(!me.length||!iaOK)return;
